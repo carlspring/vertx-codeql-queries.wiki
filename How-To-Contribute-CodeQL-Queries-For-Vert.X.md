@@ -6,14 +6,14 @@ building and improving our support for Vert.X in CodeQL.
 # TLDR;
 
 * The code can be found here:
-    * [carlspring/vertx-vulns] : Code samples are collected in this repository.
-    * [carlspring/vertx-codeql-queries] : Query for the above code samples are implemented in this repository.
+    * [carlspring/vertx-vulns] : Samples of vulnerable code are collected in this repository.
+    * [carlspring/vertx-codeql-queries] : CodeQL queries that locate the vulnerabilities in code samples above are in this repository.
     * [github/codeql] : This is the repository of CodeQL itself.
 * Terminology
     * `Database` : A collection of code and data that has been indexed and prepared for analysis.
-    * `Predicate` : A named boolean function that defines a specific property or condition about the analyzed data. 
-    * `Source` : A potential origin of insecure or untrusted input in a codebase.
-    * `Sink` : A location in the codebase where the data from a source is used in a potentially unsafe manner.
+    * `Predicate` : A named function that resolves to a set of tuples that can be constants or values in the database. 
+    * `Source` : A potential origin of insecure or untrusted input in a codebase. Examples are request handlers or reading from a socket.
+    * `Sink` : A location in the codebase where untrusted data should not go. Examples are database queries or writing to the file system.
     * `Tainting` : The process of tracking the flow of potentially untrusted or insecure data from its origin
       (sources) through various parts of the codebase until it reaches sensitive operations or sinks where it may cause
       security vulnerabilities
@@ -35,10 +35,7 @@ A "database" refers to a collection of code and data that has been indexed and p
 foundation for performing code analysis and vulnerability detection using CodeQL queries.
 
 When performing static analysis on a codebase, CodeQL first creates a database by indexing the source code and
-associated metadata. This process involves parsing the source files, extracting their structures, and building
-a representation of the program's code and data flow. The database contains a wealth of information, including
-the abstract syntax tree (AST), control flow graphs (CFG-s), data flow graphs (DFG-s), and other relevant facts
-about the code.
+associated metadata. For compiled languages, like Java, this process involves hooking into the compiler and extracting the program's abstract syntax tree (AST), types, and references as each file is compiled. This structure is inserted into the database. From here, higher level information such as control flow graphs (CFG-s), data flow graphs (DFG-s), and static single assignment (SSA) are created as needed.
 
 Once the database is constructed, it serves as a powerful, structured representation of the codebase. It allows
 developers and security analysts to perform complex and efficient queries to search for patterns, identify potential
@@ -54,8 +51,7 @@ codeql database create ${THE_NAME_OF_THE_DATABASE} --language=java
 
 A `predicate` is a fundamental concept used for defining queries and expressing patterns over source code or
 databases. It plays a crucial role in CodeQL queries, which are used for code analysis and vulnerability discovery.
-A predicate is essentially a named boolean function that defines a specific property or condition about the data you
-are analyzing.
+A predicate describes logical relations between tuples of constants and values in a CodeQL database. It is analagous to a method in Java.
 
 In other words, predicates allow you to define rules or conditions that you want to check for in your codebase or
 database. These rules can be as simple or complex as needed, and they serve as building blocks for creating more
@@ -70,8 +66,8 @@ Here's a brief overview of how predicates work in CodeQL:
    code or database that the predicate operates on. For example, a predicate may take a variable as a parameter and
    check if it's uninitialized or if it contains certain values.
 
-3. **Boolean function**: Predicates return a boolean value (true or false) based on whether the condition they define is
-   satisfied or not.
+3. **Boolean function**: Predicates return a boolean value (`true` or `false`) based on whether the condition they define is
+   satisfied or not. (@carlspring: strcitly speaking, predicates don't "return", they resolve to a set of values of a certain type. Some predicates can resolve to booleans, but predicates can resolve any type.)
 
 4. **Re-usability**: Predicates can be reused in multiple queries, making it easier to express complex patterns by
    combining simpler predicates together.
